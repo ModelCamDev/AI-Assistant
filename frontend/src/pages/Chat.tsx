@@ -26,7 +26,14 @@ function Chat() {
     socket.on('ping_response', (msg)=>{
       console.log("Recieved Ping response:", msg)
     })
-
+    let fullText = '';
+    socket.on("agent_chunk", (token) => {
+      fullText+=token
+    console.log("Recieved chunk", fullText)
+  });
+  socket.on('agent_complete', ()=>{
+    console.log("Full Response recieved");
+  })
     console.log("hasWelcomed:", hasWelcomed);
     console.log("Chat component mounted");
     if (!hasWelcomed) {
@@ -60,6 +67,9 @@ function Chat() {
       toast.warning('Question cannot be empty');
       return
     }
+    // Socket implementation
+    const socket = getSocket();
+    socket.emit('user_message', {message: text})
     dispatch(addLocalMessage({role: 'user', content: text}))
     dispatch(sendMessageThunk(text));
     setText('');
